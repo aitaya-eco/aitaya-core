@@ -1410,6 +1410,125 @@ body:not([data-fit="fur"])[data-role="tailor"] .act-build{--accent-ink:#8B3C1C}
 .tape-hint .th-x{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:none;color:var(--t-muted);font-size:18px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.tape-hint{transition:none}.ticker .nb::before{transition:none}}
 @media (prefers-reduced-motion:reduce){.taya-bug.flare{animation:none}.taya-dock,#taya-ask,.tm{transition:none}}
+
+/* ================= full-screen demo reel ================= */
+/* The set keeps its channel picture until someone asks for full screen. Then the
+   same tube is handed to a phone: still bulged, still scanned, still dusty at the
+   corners. It must never become a clean modern video player. */
+.screen-full{
+  position:absolute;left:10px;bottom:10px;z-index:7;
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 12px 7px 9px;border:0;border-radius:var(--r-pill,999px);
+  font-family:var(--ui,inherit);font-size:11.5px;font-weight:700;
+  letter-spacing:.09em;text-transform:uppercase;
+  color:#F6F0DC;background:rgba(12,15,13,.62);
+  box-shadow:0 2px 10px rgba(0,0,0,.4), inset 0 1px 0 rgba(246,240,220,.22);
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  cursor:pointer;transition:background .18s ease, transform .12s ease;
+}
+.screen-full:hover{background:rgba(12,15,13,.78)}
+.screen-full:active{transform:scale(.97)}
+.screen-full:focus-visible{outline:2px solid var(--gold,#DDC47F);outline-offset:2px}
+.screen-full svg{flex:none}
+
+.fullset{
+  position:fixed;inset:0;z-index:120;display:flex;
+  align-items:center;justify-content:center;
+  padding:max(14px,env(safe-area-inset-left,0px)) 14px;
+  background:radial-gradient(120% 90% at 50% 10%, rgba(26,18,11,.86), rgba(8,7,6,.96));
+  opacity:0;transition:opacity .32s ease;
+}
+.fullset.on{opacity:1}
+/* `display:flex` above beats the user-agent [hidden]{display:none}, so without
+   this the closed overlay sits invisibly over the whole page and eats every
+   click on the site. It looks completely fine in a screenshot. */
+.fullset[hidden]{display:none}
+.reel-room{display:flex;flex-direction:column;align-items:center;gap:14px;max-height:100%}
+.reel-phone{
+  position:relative;width:min(300px,76vw,calc((100svh - 190px) * 9 / 16 + 18px));aspect-ratio:9/16;
+  border-radius:34px;padding:9px;
+  background:linear-gradient(170deg,#3B2E22,#241C14 60%,#120E0A);
+  box-shadow:0 20px 50px rgba(0,0,0,.6), inset 0 1px 0 rgba(246,240,220,.14);
+  flex:0 1 auto;
+}
+.reel-screen{
+  position:relative;width:100%;height:100%;border-radius:27px;overflow:hidden;
+  background:#0C0F0D;
+}
+.reel-screen video{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0C0F0D;
+}
+/* the tube: convex highlight, barrel vignette, scanlines. same recipe as the set */
+.reel-screen::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:
+    radial-gradient(62% 34% at 30% 5%, rgba(255,232,186,.17), transparent 62%),
+    radial-gradient(135% 115% at 50% 48%, transparent 58%, rgba(10,6,3,.52) 98%),
+    repeating-linear-gradient(to bottom, rgba(0,0,0,.14) 0 1px, transparent 1px 3px);
+}
+.reel-cap{
+  margin:0;min-height:1.4em;width:min(320px,80vw);
+  font-family:var(--ui,inherit);font-size:14.5px;line-height:1.4;font-weight:600;
+  color:#F6F0DC;text-align:center;text-shadow:0 1px 6px rgba(0,0,0,.6);
+  opacity:0;transition:opacity .3s ease;
+}
+.reel-cap.on{opacity:1}
+.reel-static{
+  position:absolute;inset:0;z-index:4;opacity:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+}
+.reel-static.burst{animation:reel-burst .26s steps(3) 1}
+@keyframes reel-burst{0%{opacity:.5}100%{opacity:0}}
+
+.reel-bar{display:flex;align-items:center;gap:11px;width:min(300px,76vw)}
+/* which film: the same night from four pairs of hands */
+.reel-roles{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:min(320px,84vw)}
+.reel-roles button{
+  border:0;cursor:pointer;padding:6px 11px;border-radius:999px;
+  font-family:var(--ui,inherit);font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:rgba(246,240,220,.72);background:rgba(246,240,220,.10);transition:background .18s ease,color .18s ease;
+}
+.reel-roles button:hover{background:rgba(246,240,220,.2)}
+.reel-roles button[aria-pressed="true"]{background:var(--gold,#DDC47F);color:#2B2410}
+.reel-roles button:focus-visible{outline:2px solid var(--gold,#DDC47F);outline-offset:2px}
+.reel-bar button{
+  flex:none;width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  color:#F6F0DC;background:rgba(246,240,220,.12);
+  transition:background .18s ease;
+}
+.reel-bar button:hover{background:rgba(246,240,220,.22)}
+.reel-bar button:focus-visible{outline:2px solid var(--gold,#DDC47F);outline-offset:2px}
+.reel-prog{flex:1;height:4px;border-radius:999px;background:rgba(246,240,220,.16);overflow:hidden}
+.reel-prog i{display:block;height:100%;width:0;background:var(--gold,#DDC47F);transform-origin:left}
+.reel-time{
+  flex:none;font-family:var(--ui,inherit);font-size:11px;font-weight:700;
+  letter-spacing:.06em;color:rgba(246,240,220,.66);font-variant-numeric:tabular-nums;
+}
+.reel-x{
+  position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:14px;
+  width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;z-index:6;
+  display:flex;align-items:center;justify-content:center;
+  color:#F6F0DC;background:rgba(246,240,220,.12);
+}
+.reel-x:hover{background:rgba(246,240,220,.22)}
+.reel-x:focus-visible{outline:2px solid var(--gold,#DDC47F);outline-offset:2px}
+.reel-note{
+  font-family:var(--ui,inherit);font-size:11.5px;letter-spacing:.04em;
+  color:rgba(246,240,220,.6);text-align:center;max-width:min(320px,80vw);
+}
+.reel-note b{color:var(--gold,#DDC47F);font-weight:700}
+/* reduced motion: the beats as a readable list, no auto-advance, no transitions */
+.reel-list{display:none;list-style:none;margin:0;padding:0;gap:8px;max-width:min(420px,86vw);overflow:auto}
+.reel-list li{display:flex;gap:10px;align-items:flex-start;color:rgba(246,240,220,.82);
+  font-family:var(--ui,inherit);font-size:12.5px;line-height:1.45}
+.reel-list img{width:52px;border-radius:6px;flex:none}
+.reel-list b{color:var(--gold,#DDC47F);font-variant-numeric:tabular-nums;flex:none;min-width:34px}
+@media (prefers-reduced-motion:reduce){
+  .fullset{transition:none}
+  .reel-cap{transition:none}
+  .reel-list{display:flex;flex-direction:column}
+}
 </style>
 </head>
 <body>
@@ -1518,6 +1637,10 @@ body:not([data-fit="fur"])[data-role="tailor"] .act-build{--accent-ink:#8B3C1C}
           <div class="taya-cap" id="taya-cap" aria-live="polite"></div>
           <div class="grime"></div>
           <div class="wipe-cue">Wipe the screen</div>
+          <button class="screen-full" id="screen-full" type="button" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5"/><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="M16 21h5v-5"/></svg>
+            <span>View full screen</span>
+          </button>
           <div class="tear" id="hero-tear"></div>
           <div class="static" id="channel-static"></div>
         </div>
@@ -1745,6 +1868,40 @@ body:not([data-fit="fur"])[data-role="tailor"] .act-build{--accent-ink:#8B3C1C}
     <small>&copy; 2026 Aitaya &middot; aitaya.ng &middot; Made for the culture</small>
   </div>
 </footer>
+
+<!-- ================= full-screen demo reel ================= -->
+<div class="fullset" id="fullset" role="dialog" aria-modal="true" aria-label="Aitaya, fifty seconds" hidden>
+  <button class="reel-x" id="reel-x" type="button" aria-label="Close the reel">
+    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+  </button>
+  <div class="reel-room">
+    <div class="reel-phone">
+      <div class="reel-screen">
+        <video id="reel-v" playsinline muted preload="none" poster="assets/video/poster.jpg" aria-label="Aitaya, a fifty second film"></video>
+        <div class="reel-static" id="reel-static" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p class="reel-cap" id="reel-cap" aria-live="polite"></p>
+    <div class="reel-bar">
+      <button id="reel-play" type="button" aria-label="Play">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <div class="reel-prog"><i id="reel-fill"></i></div>
+      <div class="reel-time" id="reel-time">0:00</div>
+      <button id="reel-sound" type="button" aria-pressed="false" aria-label="Room sound, off">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 9.5a4 4 0 0 1 0 5"/></svg>
+      </button>
+    </div>
+    <div class="reel-roles" id="reel-roles" role="group" aria-label="Whose night">
+      <button type="button" data-film="creator" aria-pressed="false">Creator</button>
+      <button type="button" data-film="tailor" aria-pressed="false">Tailor</button>
+      <button type="button" data-film="brand" aria-pressed="false">Brand</button>
+      <button type="button" data-film="stylist" aria-pressed="false">Stylist</button>
+    </div>
+    <p class="reel-note" id="reel-note">One Law Dinner, four pairs of hands. No music: turn on <b>room sound</b> to hear the room.</p>
+    <ol class="reel-list" id="reel-list"></ol>
+  </div>
+</div>
 
 <script>
 /* ================= EDIT ME: community + socials =================
@@ -3518,6 +3675,150 @@ const io = new IntersectionObserver((es) => {
   }});
 }, { threshold:.15, rootMargin:"0px 0px -6% 0px" });
 document.querySelectorAll(".rv").forEach(el => io.observe(el));
+
+/* ================= the fifty second films =================
+   One Law Dinner, four pairs of hands: the visitor's role picks the film,
+   Creator when none is picked. Storyboard: claude/demo-reel-storyboard.md.
+   Nothing loads until full screen is asked for (preload="none"), only the
+   chosen film loads, it never autoplays on the page, and it is silent unless
+   room sound is on. The tube stays a tube: the CRT overlay sits on the video. */
+(function(){
+  const scr = document.getElementById("fullset");
+  const openBtn = document.getElementById("screen-full");
+  if (!scr || !openBtn) return;
+
+  const FILMS = {
+    creator: { src:"assets/video/aitaya-creator.mp4", beats:[
+      "Amara picks Creator. Taya will remember that.",
+      "Adire, Agbada and Aso-Ebi. No passwords: a six-digit code lets her in.",
+      "Her closet knows Gwarinpa is 34 degrees and dry. The Law Dinner is in six days.",
+      "Tunde's story: off the loom in Iseyin. Taya reads the cloth, and she plans the look.",
+      "The Back Row votes on the fit of the night. Ceremony Green takes it, 230 likes." ]},
+    tailor:  { src:"assets/video/aitaya-tailor.mp4", beats:[
+      "Tunde picks Tailor and switches Bespoke on.",
+      "Bakare Atelier: gold on ivory fails at 1.5 to 1, so he uses emerald lettering.",
+      "His atelier window: teal lace pair, white agbada, navy senator.",
+      "Amara's brief lands with the deposit in escrow. Third fitting: the weft finally sits right.",
+      "Delivered, and ₦86,000 is released. Paid on delivery, not on promises." ]},
+    brand:   { src:"assets/video/aitaya-brand.mp4", beats:[
+      "Orí & Co picks Brand and switches Shop on.",
+      "Their rail: emerald and teal gele, purple and grey fila, a new kente headwrap.",
+      "The drop leads the storefront. Taya shows the emerald gele to looks one piece short.",
+      "It goes live and sells, Amara first, for the Law Dinner.",
+      "Zainab buys the last one. ₦288,000. One piece short is still a sale." ]},
+    stylist: { src:"assets/video/aitaya-stylist.mp4", beats:[
+      "Kemi picks Stylist and opens Closet edit sessions.",
+      "Temi from The Back Row books, and lets Kemi see her closet until the 4th.",
+      "From her closet or shop for her? From her closet.",
+      "Sage velvet, the cape, crystal pearl drops, silver. Nothing new.",
+      "₦15,000 released, five stars. Styled by @kemi.styles." ]}
+  };
+  const TOTAL = 50;
+
+  const v = document.getElementById("reel-v");
+  const capEl = document.getElementById("reel-cap"), fill = document.getElementById("reel-fill");
+  const timeEl = document.getElementById("reel-time"), stat = document.getElementById("reel-static");
+  const playBtn = document.getElementById("reel-play"), sndBtn = document.getElementById("reel-sound");
+  const closeBtn = document.getElementById("reel-x"), listEl = document.getElementById("reel-list");
+  const noteEl = document.getElementById("reel-note"), roles = document.getElementById("reel-roles");
+  let open = false, film = "creator", lastFocus = null, raf = 0;
+
+  const PLAY = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  const PAUSE = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+  const mmss = (s) => "0:" + String(Math.max(0, Math.min(TOTAL, Math.floor(s)))).padStart(2, "0");
+
+  /* the set's own hum would sit under the film's room; duck it while a film plays */
+  function duck(on){
+    try { if (typeof humGain !== "undefined" && humGain && humOn){
+      const a = audio(); humGain.gain.linearRampToValueAtTime(on ? 0 : .015, a.currentTime + .3); } } catch(e){}
+  }
+  function syncSound(){
+    v.muted = !humOn;
+    sndBtn.setAttribute("aria-pressed", String(humOn));
+    sndBtn.setAttribute("aria-label", humOn ? "Room sound, on" : "Room sound, off");
+    noteEl.hidden = humOn;
+    duck(humOn && !v.paused);
+  }
+  function tick(){
+    const t = v.currentTime || 0;
+    fill.style.width = (t / (v.duration || TOTAL) * 100).toFixed(2) + "%";
+    timeEl.textContent = mmss(t);
+    raf = v.paused ? 0 : requestAnimationFrame(tick);
+  }
+  function burst(){
+    if (reduceMotion) return;
+    stat.classList.remove("burst"); requestAnimationFrame(() => stat.classList.add("burst"));
+    try { squelch(); } catch(e){}
+  }
+  function choose(role, autoplay){
+    film = FILMS[role] ? role : "creator";
+    [...roles.children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.film === film)));
+    const f = FILMS[film];
+    if (!v.src.endsWith(f.src)){ v.src = f.src; v.load(); }
+    v.setAttribute("aria-label", "Aitaya, the " + film + "'s night, fifty seconds");
+    capEl.textContent = ""; capEl.classList.remove("on");
+    listEl.innerHTML = f.beats.map((b, i) => '<li><b>' + mmss(i * 10) + '</b><span>' + b + '</span></li>').join("");
+    fill.style.width = "0%"; timeEl.textContent = "0:00";
+    burst();
+    if (autoplay && !reduceMotion) play();
+  }
+  function play(){
+    syncSound();
+    const p = v.play();
+    if (p && p.catch) p.catch(() => {});     /* a refused play just leaves the play button showing */
+  }
+  function pause(){ v.pause(); }
+
+  v.addEventListener("play", () => {
+    playBtn.innerHTML = PAUSE; playBtn.setAttribute("aria-label", "Pause");
+    duck(humOn); if (!raf) raf = requestAnimationFrame(tick);
+  });
+  v.addEventListener("pause", () => {
+    playBtn.innerHTML = PLAY; playBtn.setAttribute("aria-label", "Play");
+    duck(false); tick();
+  });
+  v.addEventListener("ended", () => { duck(false); });
+
+  function openReel(){
+    if (open) return;
+    open = true; lastFocus = document.activeElement;
+    scr.hidden = false; document.body.style.overflow = "hidden";
+    requestAnimationFrame(() => scr.classList.add("on"));
+    syncSound();
+    choose(document.body.dataset.role || pickedRole || "creator", false);
+    setTimeout(() => { if (open && !reduceMotion) play(); }, 420);
+    closeBtn.focus();
+  }
+  function closeReel(){
+    if (!open) return;
+    open = false; pause(); duck(false);
+    try { v.currentTime = 0; } catch(e){}
+    scr.classList.remove("on");
+    document.body.style.overflow = "";
+    setTimeout(() => { if (!open) scr.hidden = true; }, 340);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  openBtn.addEventListener("click", openReel);
+  closeBtn.addEventListener("click", closeReel);
+  playBtn.addEventListener("click", () => v.paused ? play() : pause());
+  roles.addEventListener("click", (e) => { const b = e.target.closest("button[data-film]"); if (b) choose(b.dataset.film, true); });
+  sndBtn.addEventListener("click", () => { humToggle(); syncSound(); });   /* one switch for the whole set */
+  scr.addEventListener("click", (e) => { if (e.target === scr) closeReel(); });
+  addEventListener("keydown", (e) => {
+    if (!open) return;
+    if (e.key === "Escape"){ closeReel(); return; }
+    if ((e.key === " " || e.key === "k") && !e.target.closest("button")){ e.preventDefault(); v.paused ? play() : pause(); return; }
+    if (e.key === "Tab"){
+      const f = [...scr.querySelectorAll("button")].filter(x => x.offsetParent !== null);
+      if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length-1].focus(); }
+      else if (!e.shiftKey && i === f.length-1){ e.preventDefault(); f[0].focus(); }
+    }
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && !v.paused) pause(); });
+})();
 </script>
 
 <!-- ================= ambient dust + signal ribbon · three.js ================= -->
