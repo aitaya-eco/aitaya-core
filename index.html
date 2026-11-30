@@ -2777,8 +2777,13 @@ document.querySelectorAll(".ticker .nb").forEach(b => {
 const shakeMain = document.querySelector("main"), shakeTape = document.querySelector(".ticker");
 function roomShake(){
   if (reduceMotion) return;
-  /* transform-only WAAPI animations: the compositor moves the room, nothing is laid out again */
-  if (shakeMain) shakeMain.animate([
+  /* transform-only WAAPI animations: the compositor moves the room, nothing is laid out again.
+     But <main> is the whole page: lifting it into its own layer for the shake makes the
+     browser repaint the entire page at every tap. On a weak device (the cloth module sets
+     window.__weak) that took niche tapping from 21fps down to 7, so there only the tape
+     shakes. Capable devices keep the whole room. */
+  const weak = window.__weak ?? ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3);
+  if (shakeMain && !weak) shakeMain.animate([
     { transform:"none" }, { transform:"translate(-7px,2px) rotate(-.25deg)", offset:.14 },
     { transform:"translate(6px,-3px) rotate(.2deg)", offset:.3 }, { transform:"translate(-4px,1px)", offset:.46 },
     { transform:"translate(3px,-1px)", offset:.62 }, { transform:"translate(-1px,0)", offset:.8 }, { transform:"none" }
@@ -3232,11 +3237,17 @@ const Guide = (function(){
     if (reduceMotion){ Taya.say(text, { mood, ms: 3800 }); return; }
     qb.innerHTML = "<b>Taya</b>"; qb.appendChild(document.createTextNode(text));
     qb.classList.add("on"); Taya.flash(mood || "happy", 3200);
+    /* it follows the moving tape, but only with `translate`: the size is read once,
+       and moving by translate never dirties layout, so the per-frame read of the
+       chip's box stays cheap. (Writing left/top every frame forced a layout pass
+       every frame, measured as a third of the tap's cost on a slow phone.) */
+    qb.style.transform = "none"; qb.style.left = "0px"; qb.style.top = "0px";
+    const bw = qb.offsetWidth, bh = qb.offsetHeight, m = 14, w = document.documentElement.clientWidth;
     const place = () => {
-      const r = el.getBoundingClientRect(), bw = qb.offsetWidth, bh = qb.offsetHeight, m = 14, w = document.documentElement.clientWidth;
-      qb.style.transform = "none";
-      qb.style.left = Math.min(Math.max(m, r.left + r.width / 2 - bw / 2), w - bw - m) + "px";
-      qb.style.top = (r.top - bh - 12 > m ? r.top - bh - 12 : r.bottom + 12) + "px";
+      const r = el.getBoundingClientRect();
+      const x = Math.min(Math.max(m, r.left + r.width / 2 - bw / 2), w - bw - m);
+      const y = r.top - bh - 12 > m ? r.top - bh - 12 : r.bottom + 12;
+      qb.style.translate = Math.round(x) + "px " + Math.round(y) + "px";
       qLoop = requestAnimationFrame(place);
     };
     cancelAnimationFrame(qLoop); place();
@@ -3296,9 +3307,17 @@ const testcard = document.getElementById("testcard");
 if (boot){
   const cardMs = reduceMotion ? 0 : (returning ? 520 : 1500);
   const bootMs = reduceMotion ? 0 : 1250;
-  const skip = () => { if (testcard) testcard.classList.add("gone"); boot.classList.add("off"); };
+  /* The cloth waits for this. Parsing three.js is the single heaviest thing the
+     page does, and doing it while the test card and the beam are on screen puts
+     it right on top of the one animation nobody can scroll past. */
+  const introClear = () => {
+    if (window.__introDone) return;
+    window.__introDone = true;
+    dispatchEvent(new Event("aitaya:intro-done"));
+  };
+  const skip = () => { if (testcard) testcard.classList.add("gone"); boot.classList.add("off"); introClear(); };
   if (testcard) setTimeout(() => testcard.classList.add("gone"), cardMs);
-  setTimeout(() => boot.classList.add("off"), cardMs + bootMs);
+  setTimeout(() => { boot.classList.add("off"); introClear(); }, cardMs + bootMs);
   addEventListener("pointerdown", skip, { once:true });
   /* the set greets a returning viewer differently */
   setTimeout(() => {
@@ -3510,14 +3529,21 @@ addEventListener("keydown", e => { if (e.key === "Escape") greenroom.classList.r
 /* ---------- closing credits ---------- */
 const creditsEl = document.getElementById("credits");
 if (creditsEl){
-  const rollCredits = () => creditsEl.classList.add("in");
+  let rolled = false;
+  const rollCredits = () => { if (rolled) return; rolled = true; creditsEl.classList.add("in"); removeEventListener("scroll", nearBottom); };
   const cio = new IntersectionObserver((es) => {
     es.forEach(e => { if (e.isIntersecting){ rollCredits(); cio.disconnect(); } });
   }, { threshold:.1, rootMargin:"0px 0px -40px 0px" });
   cio.observe(creditsEl);
-  addEventListener("scroll", () => {
-    if (scrollY + innerHeight > document.body.scrollHeight - 120) rollCredits();
-  }, { passive:true });
+  /* Backstop for the observer. document.body.scrollHeight is a forced layout
+     read, and reading it on every scroll event flushed layout mid-scroll, which
+     is the most expensive thing that happened while scrolling fast. The height
+     is cached, refreshed on resize, and the listener takes itself off the moment
+     the credits roll. */
+  let pageH = document.body.scrollHeight;
+  addEventListener("resize", () => { pageH = document.body.scrollHeight; }, { passive:true });
+  function nearBottom(){ if (scrollY + innerHeight > pageH - 120) rollCredits(); }
+  addEventListener("scroll", nearBottom, { passive:true });
 }
 const crtOff = document.getElementById("crt-off");
 document.getElementById("pwr").addEventListener("click", () => {
@@ -3795,7 +3821,7 @@ document.querySelectorAll(".rv").forEach(el => io.observe(el));
     try { v.currentTime = 0; } catch(e){}
     scr.classList.remove("on");
     document.body.style.overflow = "";
-    setTimeout(() => { if (!open) scr.hidden = true; }, 340);
+    setTimeout(() => { if (!open){ scr.hidden = true; if (window.__clothWake) window.__clothWake(1500); } }, 340);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
@@ -3833,8 +3859,19 @@ document.querySelectorAll(".rv").forEach(el => io.observe(el));
 const THREE = await new Promise((resolve) => {
   const pull = () => import("./assets/vendor/three.module.js").then(resolve, () => {});
   const soon = () => (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(pull, { timeout: 2000 });
-  if (document.readyState === "complete") soon();
-  else addEventListener("load", soon, { once: true });
+  /* Wait for the test card and the beam to finish before spending ~1.2MB of
+     parse on the main thread: on a first visit that intro runs for 2.75s, and
+     loading on `load` alone landed the parse in the middle of it. Capped so a
+     page with no boot overlay, or a skipped intro, still gets its cloth. */
+  const afterIntro = () => {
+    if (window.__introDone) return soon();
+    let fired = false;
+    const go = () => { if (!fired){ fired = true; soon(); } };
+    addEventListener("aitaya:intro-done", go, { once: true });
+    setTimeout(go, 4000);
+  };
+  if (document.readyState === "complete") afterIntro();
+  else addEventListener("load", afterIntro, { once: true });
 });
 
 const canvas = document.getElementById("dust");
@@ -3846,11 +3883,37 @@ catch(e) { /* page is complete without it */ }
 if (renderer && !reduceMotion){
   const isMobile = innerWidth < 900;
   renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1 : 1.5));
+
+  /* Weak devices (most phones older than 2024). The cloth is a full-screen canvas,
+     and every frame it draws makes the browser recomposite the whole page, every
+     glass panel included. Measured at 6x CPU throttle: 24fps with the cloth drawing,
+     59fps without it, blur and filters barely mattered. So on a weak device the
+     cloth draws at 60% resolution (it is soft and behind everything) and RESTS:
+     it moves when something moves it (the intro, a niche, the end of a scroll, a
+     pointer), settles, then holds its last frame and costs nothing. Capable devices
+     keep it moving all the time, as before.
+     Weak = few cores or little memory, or measured: the first 40 drawn frames come
+     in at well under the cloth's own frame rate. */
+  let weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
+  const WEAK_DPR = .6;
+  if (weak) renderer.setPixelRatio(WEAK_DPR);
+  window.__weak = weak;
+  let wakeUntil = performance.now() + 6000, resting = false, kick = null;
+  function wake(ms){
+    wakeUntil = Math.max(wakeUntil, performance.now() + ms);
+    if (resting && kick){ resting = false; requestAnimationFrame(kick); }
+  }
+  window.__clothWake = wake;
+  window.__clothResting = () => resting;   /* for testing on a real phone: __clothResting() in the console */
+  const reel = document.getElementById("fullset");          /* a film is playing over it: nobody can see the cloth */
+
   /* phones: the cloth holds still while you scroll, so the scroll gets the whole GPU; it picks up 160ms after */
   let scrolling = false, scrollT = 0;
   if (isMobile) addEventListener("scroll", () => {
-    scrolling = true; clearTimeout(scrollT); scrollT = setTimeout(() => { scrolling = false; }, 160);
+    scrolling = true; clearTimeout(scrollT);
+    scrollT = setTimeout(() => { scrolling = false; wake(2800); }, 160);   /* long enough for the scroll glow on the marks */
   }, { passive:true });
+  else addEventListener("scroll", () => { if (weak) wake(2800); }, { passive:true });
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(50, 1, .1, 40);
   camera.position.z = 12;
@@ -4380,7 +4443,7 @@ if (renderer && !reduceMotion){
     if (have){ woven.delete(idx); woven.set(idx, have); wear(have); }   /* seen before: instant */
     else start(idx, false);
   }
-  window.setNicheMood = (i) => { tapped = true; applyMood(MOODS[i % MOODS.length], i % MOODS.length); };
+  window.setNicheMood = (i) => { tapped = true; applyMood(MOODS[i % MOODS.length], i % MOODS.length); wake(3200); };
 
   /* first paint: the house cloth's plain weave right away, the stitched strands a moment later */
   (function(){
@@ -4402,9 +4465,10 @@ if (renderer && !reduceMotion){
   addEventListener("pointermove", e => {
     mx = (e.clientX/innerWidth - .5);
     my = (e.clientY/innerHeight - .5);
+    if (weak) wake(1200);
   }, { passive:true });
   let paused = document.hidden;
-  document.addEventListener("visibilitychange", () => { paused = document.hidden; });
+  document.addEventListener("visibilitychange", () => { paused = document.hidden; if (!paused) wake(1500); });
 
   let sizedW = 0, sizedH = 0;
   function size(){
@@ -4420,9 +4484,20 @@ if (renderer && !reduceMotion){
   const t0 = performance.now();
   const FRAME_MS = isMobile ? 40 : 28;      /* the cloth does not need 120fps */
   let lastDraw = 0, normalTick = 0;
+  const probe = [];
   (function frame(now){
+    kick = frame;
+    if (weak && now > wakeUntil && !scrolling){ resting = true; return; }   /* hold the last frame, draw nothing */
     requestAnimationFrame(frame);
-    if (paused || scrolling || now - lastDraw < FRAME_MS) return;
+    if (paused || scrolling || (reel && !reel.hidden) || now - lastDraw < FRAME_MS) return;
+    /* how fast does this device really draw? 40 frames tell us */
+    if (!weak && lastDraw && probe.length < 40){
+      probe.push(now - lastDraw);
+      if (probe.length === 40){
+        probe.sort((a, b) => a - b);
+        if (probe[20] > FRAME_MS * 1.6){ weak = window.__weak = true; renderer.setPixelRatio(WEAK_DPR); sizedW = 0; size(); }
+      }
+    }
     /* easing runs on time, not frames: a niche lands in about a second even on a slow phone */
     const dt = Math.min(.1, lastDraw ? (now - lastDraw) / 1000 : .03);
     lastDraw = now;
