@@ -1435,9 +1435,14 @@ body:not([data-fit="fur"])[data-role="tailor"] .act-build{--accent-ink:#8B3C1C}
   position:fixed;inset:0;z-index:120;display:flex;
   align-items:center;justify-content:center;
   padding:max(14px,env(safe-area-inset-left,0px)) 14px;
-  background:radial-gradient(120% 90% at 50% 10%, rgba(26,18,11,.86), rgba(8,7,6,.96));
+  background:radial-gradient(120% 90% at 50% 10%, rgb(26,18,11), rgb(8,7,6));
   opacity:0;transition:opacity .32s ease;
 }
+/* Once the overlay has faded in it covers everything, so nothing behind it may
+   paint or animate: on a slow phone the page underneath was being laid out and
+   repainted every frame while the film played, and that is what stuttered. */
+body.reel-open > *:not(.fullset){visibility:hidden}
+body.reel-open > *:not(.fullset), body.reel-open > *:not(.fullset) *{animation-play-state:paused !important}
 .fullset.on{opacity:1}
 /* `display:flex` above beats the user-agent [hidden]{display:none}, so without
    this the closed overlay sits invisibly over the whole page and eats every
@@ -1454,6 +1459,9 @@ body:not([data-fit="fur"])[data-role="tailor"] .act-build{--accent-ink:#8B3C1C}
 .reel-screen{
   position:relative;width:100%;height:100%;border-radius:27px;overflow:hidden;
   background:#0C0F0D;
+  /* Safari: a video clipped by a rounded, overflow:hidden box flickers past its corners
+     while anything around it animates; a mask gives the clip its own layer */
+  isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(white,black);
 }
 .reel-screen video{
   position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0C0F0D;
@@ -1479,6 +1487,13 @@ body:not([data-fit="fur"])[data-role="tailor"] .act-build{--accent-ink:#8B3C1C}
 }
 .reel-static.burst{animation:reel-burst .26s steps(3) 1}
 @keyframes reel-burst{0%{opacity:.5}100%{opacity:0}}
+/* not enough of the film yet: the tube shows snow instead of a frozen frame */
+.reel-static.tuning{opacity:.42;animation:reel-snow .24s steps(4) infinite}
+@keyframes reel-snow{0%{background-position:0 0}25%{background-position:-37px 21px}50%{background-position:44px -18px}75%{background-position:-12px -40px}100%{background-position:0 0}}
+.reel-tuning{position:absolute;left:0;right:0;bottom:18%;z-index:5;text-align:center;pointer-events:none;
+  font-family:var(--ui,inherit);font-size:10.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+  color:rgba(246,240,220,.85);text-shadow:0 1px 4px rgba(0,0,0,.8);opacity:0;transition:opacity .2s ease}
+.reel-static.tuning ~ .reel-tuning{opacity:1}
 
 .reel-bar{display:flex;align-items:center;gap:11px;width:min(300px,76vw)}
 /* which film: the same night from four pairs of hands */
@@ -1500,7 +1515,7 @@ body:not([data-fit="fur"])[data-role="tailor"] .act-build{--accent-ink:#8B3C1C}
 .reel-bar button:hover{background:rgba(246,240,220,.22)}
 .reel-bar button:focus-visible{outline:2px solid var(--gold,#DDC47F);outline-offset:2px}
 .reel-prog{flex:1;height:4px;border-radius:999px;background:rgba(246,240,220,.16);overflow:hidden}
-.reel-prog i{display:block;height:100%;width:0;background:var(--gold,#DDC47F);transform-origin:left}
+.reel-prog i{display:block;height:100%;width:100%;transform:scaleX(0);background:var(--gold,#DDC47F);transform-origin:left}
 .reel-time{
   flex:none;font-family:var(--ui,inherit);font-size:11px;font-weight:700;
   letter-spacing:.06em;color:rgba(246,240,220,.66);font-variant-numeric:tabular-nums;
@@ -1879,6 +1894,7 @@ body:not([data-fit="fur"])[data-role="tailor"] .act-build{--accent-ink:#8B3C1C}
       <div class="reel-screen">
         <video id="reel-v" playsinline muted preload="none" poster="assets/video/poster.jpg" aria-label="Aitaya, a fifty second film"></video>
         <div class="reel-static" id="reel-static" aria-hidden="true"></div>
+        <div class="reel-tuning" aria-hidden="true">Tuning in</div>
       </div>
     </div>
     <p class="reel-cap" id="reel-cap" aria-live="polite"></p>
@@ -2851,7 +2867,7 @@ const Guide = (function(){
   const WEEK = 7 * 864e5, muted = () => MEM.get("tourOff", "") === "1";
   const fresh = k => !seen[k] || Date.now() - seen[k] > WEEK;
   const mark = k => { seen[k] = Date.now(); MEM.set("tour", JSON.stringify(seen)); };
-  const blocked = () => document.body.classList.contains("taya-open") || document.body.classList.contains("dozing")
+  const blocked = () => document.body.classList.contains("taya-open") || document.body.classList.contains("dozing") || !document.getElementById("fullset").hidden
     || document.getElementById("greenroom").classList.contains("on") || document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const centre = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
@@ -3566,6 +3582,7 @@ let dozeTimer = null, dozeRAF = null;
 const dvd = document.getElementById("dvd");
 const dvdScreen = dvd.closest(".screen");
 function startDoze(){
+  if (document.body.classList.contains("reel-open")){ dozeTimer = setTimeout(startDoze, 40000); return; }   /* watching a film is not idle */
   document.body.classList.add("dozing");
   flashNow("The set dozes\u2026 it tires");
   if (reduceMotion) return;
@@ -3747,7 +3764,7 @@ document.querySelectorAll(".rv").forEach(el => io.observe(el));
   const playBtn = document.getElementById("reel-play"), sndBtn = document.getElementById("reel-sound");
   const closeBtn = document.getElementById("reel-x"), listEl = document.getElementById("reel-list");
   const noteEl = document.getElementById("reel-note"), roles = document.getElementById("reel-roles");
-  let open = false, film = "creator", lastFocus = null, raf = 0;
+  let open = false, film = "creator", lastFocus = null, raf = 0, hideT = 0;
 
   const PLAY = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
   const PAUSE = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
@@ -3765,10 +3782,13 @@ document.querySelectorAll(".rv").forEach(el => io.observe(el));
     noteEl.hidden = humOn;
     duck(humOn && !v.paused);
   }
+  /* scaleX, not width: a width change is a layout every frame */
+  let shownSec = -1;
   function tick(){
     const t = v.currentTime || 0;
-    fill.style.width = (t / (v.duration || TOTAL) * 100).toFixed(2) + "%";
-    timeEl.textContent = mmss(t);
+    fill.style.transform = "scaleX(" + Math.min(1, t / (v.duration || TOTAL)).toFixed(4) + ")";
+    const sec = Math.floor(t);
+    if (sec !== shownSec){ shownSec = sec; timeEl.textContent = mmss(t); }
     raf = v.paused ? 0 : requestAnimationFrame(tick);
   }
   function burst(){
@@ -3784,16 +3804,37 @@ document.querySelectorAll(".rv").forEach(el => io.observe(el));
     v.setAttribute("aria-label", "Aitaya, the " + film + "'s night, fifty seconds");
     capEl.textContent = ""; capEl.classList.remove("on");
     listEl.innerHTML = f.beats.map((b, i) => '<li><b>' + mmss(i * 10) + '</b><span>' + b + '</span></li>').join("");
-    fill.style.width = "0%"; timeEl.textContent = "0:00";
+    fill.style.transform = "scaleX(0)"; timeEl.textContent = "0:00"; shownSec = 0;
     burst();
     if (autoplay && !reduceMotion) play();
   }
-  function play(){
-    syncSound();
-    const p = v.play();
-    if (p && p.catch) p.catch(() => {});     /* a refused play just leaves the play button showing */
+  /* Start once a few seconds are in hand, so a slow connection does not freeze the
+     picture a moment in; while there is not enough, the tube shows snow ("Tuning in"),
+     never a frozen frame. */
+  const ahead = () => { const b = v.buffered; for (let i = 0; i < b.length; i++) if (b.start(i) <= v.currentTime + .1 && b.end(i) > v.currentTime) return b.end(i) - v.currentTime; return 0; };
+  const tuning = (on) => { stat.classList.toggle("tuning", on && !reduceMotion); };
+  let want = false, startT = 0;
+  function tryStart(){
+    if (!want || !open) return;
+    const end = v.duration || TOTAL;
+    if (v.readyState >= 4 || ahead() >= 4 || v.currentTime + ahead() >= end - .2){ clearTimeout(startT); go(); }
   }
-  function pause(){ v.pause(); }
+  function go(){
+    if (!want || !open) return;
+    want = false; syncSound();
+    const p = v.play();
+    if (p && p.catch) p.catch(() => { tuning(false); });   /* a refused play just leaves the play button showing */
+  }
+  function play(){
+    if (v.preload !== "auto") v.preload = "auto";
+    want = true; tuning(true);
+    clearTimeout(startT); startT = setTimeout(go, 6000);     /* never wait longer than this */
+    tryStart();
+  }
+  ["progress","canplaythrough","loadeddata"].forEach(n => v.addEventListener(n, tryStart));
+  v.addEventListener("waiting", () => tuning(true));
+  v.addEventListener("playing", () => tuning(false));
+  function pause(){ want = false; clearTimeout(startT); tuning(false); v.pause(); }
 
   v.addEventListener("play", () => {
     playBtn.innerHTML = PAUSE; playBtn.setAttribute("aria-label", "Pause");
@@ -3810,6 +3851,7 @@ document.querySelectorAll(".rv").forEach(el => io.observe(el));
     open = true; lastFocus = document.activeElement;
     scr.hidden = false; document.body.style.overflow = "hidden";
     requestAnimationFrame(() => scr.classList.add("on"));
+    clearTimeout(hideT); hideT = setTimeout(() => { if (open) document.body.classList.add("reel-open"); }, 360);
     syncSound();
     choose(document.body.dataset.role || pickedRole || "creator", false);
     setTimeout(() => { if (open && !reduceMotion) play(); }, 420);
@@ -3818,6 +3860,7 @@ document.querySelectorAll(".rv").forEach(el => io.observe(el));
   function closeReel(){
     if (!open) return;
     open = false; pause(); duck(false);
+    clearTimeout(hideT); document.body.classList.remove("reel-open");   /* the page is back before the fade starts */
     try { v.currentTime = 0; } catch(e){}
     scr.classList.remove("on");
     document.body.style.overflow = "";
