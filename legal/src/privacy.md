@@ -34,6 +34,7 @@ We collect only what each feature needs. "Contract" means the processing is nece
 | Sign-in | One-time codes, Apple sign-in identifier, device session tokens | Let you sign in without a password; stop account takeover | Contract; legitimate interests (security) |
 | Closet | Photos of clothing, garment labels (type, colour, brand, size), notes | Build your digital closet | Contract |
 | Photos sent to Taya | Clothing and outfit photos you choose to send for labelling or styling | Label garments, suggest outfits, analyse a fit | Consent, asked the first time you send a photo |
+| Asking Taya | Your questions, the occasion, your city and its weather, your occupation if you give it, and text descriptions of pieces in your closet | Answer you and suggest outfits | Contract |
 | Planning | Outfit plans, occasions, saved looks, approximate location or a city you type | Plan outfits and match them to the weather | Contract; consent for device location |
 | Community | Posts, videos, comments, likes, follows, messages, squad and community membership, Fit of the Day votes | Run Runway, messages, squads and communities | Contract |
 | Safety | Reports, blocks, mutes, moderation decisions, suspension records | Keep people safe and enforce the Community guidelines | Legitimate interests (safety); legal obligation where a law requires a report |
@@ -51,6 +52,8 @@ We do not collect precise location, contacts, health data, biometric data or adv
 ## 6. What Taya does and does not do with photos
 
 Taya identifies clothing: type, colour, pattern, brand where visible, and how pieces work together. Taya does not recognise faces, does not identify people, and does not estimate body measurements, body shape, weight, age, ethnicity or any other personal characteristic from a photo. Measurements in Aitaya only ever come from you or from a tailor you shared them with.
+
+When you send Taya a photo, the photo goes to Google with Taya's instruction, and nothing that names you. When you ask Taya to style you or answer a question, she sends Google the occasion, your city and its weather, and descriptions of your pieces, but never your name or email.
 
 Before your first photo is sent to Taya, the app asks for your consent and records it. You can withdraw it in Settings > Privacy & data; Taya then stops receiving your photos and you can label garments yourself. More in the [Fitting Room rules](/taya).
 
@@ -70,7 +73,7 @@ We do not sell personal data and do not share it for advertising.
 
 ## 8. International transfers
 
-Our database is hosted in Ireland (EU). Our application server and several providers are in the United States. Photos sent to Taya are processed on Google's servers in the United States. Each transfer rests on one of the grounds in sections 41 to 43 of the NDPA. For data about people in the EU and UK, transfers rest on the European Commission's Standard Contractual Clauses (SCCs), the UK International Data Transfer Addendum, or an adequacy decision (including the EU-US Data Privacy Framework where the recipient is certified), with additional measures where needed. Ask privacy@aitaya.ng for a copy of the relevant safeguards.
+Our database is hosted in Ireland (EU). Our application server and several providers are in the United States. Photos and requests sent to Taya are processed on Google's servers in the United States. Each transfer rests on one of the grounds in sections 41 to 43 of the NDPA. For data about people in the EU and UK, transfers rest on the European Commission's Standard Contractual Clauses (SCCs), the UK International Data Transfer Addendum, or an adequacy decision (including the EU-US Data Privacy Framework where the recipient is certified), with additional measures where needed. Ask privacy@aitaya.ng for a copy of the relevant safeguards.
 
 ## 9. How long we keep data
 

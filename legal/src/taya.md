@@ -18,6 +18,8 @@ Taya is Aitaya's styling assistant. She is software, not a person. She uses an A
 - **Analyses a fit** when you send a photo of a look: how the colours, proportions and pieces work together, with suggestions from your closet.
 - **Chats** about style, and can add a plan to your planner when you ask.
 
+When you ask Taya to plan or style an outfit, or ask her a question, she sends Google the occasion, your city and its weather, your occupation if you gave it, and text descriptions of the pieces she is choosing from. Your name and email are never sent.
+
 ## 3. What Taya never does
 
 - She does not recognise faces or identify who is in a photo.
@@ -27,7 +29,7 @@ Taya is Aitaya's styling assistant. She is software, not a person. She uses an A
 
 ## 4. Photos and consent
 
-The first time you send a photo to Taya, the app asks for your consent and records it with the date and the version of these rules. Photos you send are passed to Google for processing in the United States, and the answer comes back to Aitaya ([Privacy notice](/privacy), section 8). Only the photo and Taya's instruction are sent: not your name, email or location.
+The first time you send a photo to Taya, the app asks for your consent and records it with the date and the version of these rules. Photos you send are passed to Google for processing in the United States, and the answer comes back to Aitaya ([Privacy notice](/privacy), section 8). Only the photo and Taya's instruction are sent with it: not your name or email.
 
 Send only photos of clothing and of yourself. Do not send photos of other people without their agreement, or of anyone under 18. You can withdraw consent in Settings > Privacy & data at any time, and keep using Aitaya by labelling garments yourself.
 
