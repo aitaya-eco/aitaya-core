@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Aitaya · Your closet, stylist and tailor in one place</title>
-<meta name="description" content="Plan outfits from clothes you already own, get styled for any occasion, and order from trusted tailors with your payment held safely. Aitaya is launching soon in Nigeria. Join the waitlist free.">
+<meta name="description" content="Plan outfits from clothes you already own, get styled for any occasion, and order from trusted tailors, paid through Aitaya step by step. Aitaya is launching soon in Nigeria. Join the waitlist free.">
 <meta property="og:title" content="Aitaya · Coming Soon">
 <meta property="og:description" content="Your closet, your stylist and your tailor, together. Save your spot at aitaya.ng">
 <meta property="og:image" content="https://aitaya.ng/assets/brand/og-card.png?v=12">
@@ -1832,7 +1832,7 @@ body.reel-open > *:not(.fullset), body.reel-open > *:not(.fullset) *{animation-p
     </div>
     <div class="role-list">
       <button type="button" class="role rv" data-role="creator" aria-pressed="false"><b>Creator</b><p>Post your looks, build your wardrobe, and get styled by Taya or a real stylist.</p><span class="pick">See it as a creator</span></button>
-      <button type="button" class="role rv" data-role="tailor" aria-pressed="false"><b>Tailor</b><p>Orders arrive with measurements attached. We hold the customer&rsquo;s payment while you sew, so you always get paid.</p><span class="pick">See it as a tailor</span></button>
+      <button type="button" class="role rv" data-role="tailor" aria-pressed="false"><b>Tailor</b><p>Orders arrive with measurements attached. Clients pay a deposit to start and the balance before you deliver, all through Aitaya.</p><span class="pick">See it as a tailor</span></button>
       <button type="button" class="role rv" data-role="brand" aria-pressed="false"><b>Brand</b><p>Sell from your own storefront, right where people already come for outfit ideas.</p><span class="pick">See it as a brand</span></button>
       <button type="button" class="role rv" data-role="stylist" aria-pressed="false"><b>Stylist</b><p>Take bookings and dress clients straight from their own closets.</p><span class="pick">See it as a stylist</span></button>
     </div>
@@ -2126,7 +2126,7 @@ const personas = {
   },
   tailor: {
     accent:"tailor",
-    lede:"Orders that come with measurements, and money you never have to chase. We hold the customer\u2019s payment until you deliver, so every finished outfit gets paid.",
+    lede:"Orders that come with measurements, and money you never have to chase. Clients pay a deposit to start and the balance before delivery, straight to your bank through Aitaya.",
     cta1:"Join as a tailor", cta2:"Join as a tailor",
     label:"Early access for tailors",
     curated:"Showing what matters to tailors first.",
@@ -2408,11 +2408,11 @@ const Taya = window.Taya = (function(){
 /* the TV ornament explains each channel */
 const tayaLines = [
   "See a look you like? I’ll find it in your closet.",
-  "Scan your clothes once. I’ll remember what goes with what.",
+  "Snap your clothes once. I’ll remember what goes with what.",
   "I check the weather before I pick your outfit.",
   "Save a video and I’ll rebuild the look from your wardrobe.",
   "Aso-ebi colours, sorted before the owambe.",
-  "Your money waits safely until the tailor delivers.",
+  "Pay your tailor through Aitaya: a deposit to start, the rest when it\u2019s ready.",
   "Book a real stylist and pay in the same place.",
   "Search by event, colour or fabric."
 ];
@@ -2656,7 +2656,7 @@ const tayaAsk = (function(){
     if (MEM.get("joined", "") === "1"){ say("You’re already on my list, so I’ll build this from your own closet at launch.", "wink"); return; }
     say("On Aitaya I build this from clothes you already own. Want in?", "happy");
     const f = el("form"); f.noValidate = true;
-    f.innerHTML = '<input type="email" placeholder="your@email.com" autocomplete="email" aria-label="Email address" required><button type="submit">Save my seat</button>';
+    f.innerHTML = '<input type="email" placeholder="your@email.com" autocomplete="email" aria-label="Email address" required><button type="submit">Save my spot</button>';
     const note = el("div", "small", "No spam. Just your invite.");
     body.appendChild(f); body.appendChild(note); body.scrollTop = body.scrollHeight;
     f.addEventListener("submit", async e => {
@@ -2673,7 +2673,7 @@ const tayaAsk = (function(){
         note.classList.add("err");
         note.textContent = (data && data.message) || "The line is busy. Try again in a moment."; tayaFace(face, "thinking");
       } catch(err){ note.textContent = "Couldn’t connect. Check your internet and try again."; tayaFace(face, "surprised"); }
-      btn.disabled = false; btn.textContent = "Save my seat";
+      btn.disabled = false; btn.textContent = "Save my spot";
     });
   }
   function open(){ panel.classList.add("on"); document.body.classList.add("taya-open"); if (!body.children.length) start(); }
@@ -3231,7 +3231,7 @@ const Guide = (function(){
     "Act II": "Act two is what you get. Six channels in one wardrobe, and I’m channel two.",
     "Act III": "Act three is the Runway. See a look you love and I’ll rebuild it from your own closet.",
     "Act IV": "Act four: real screens from the app, then a vote. Pick a fabric and watch this room change.",
-    "Act V": "Act five is the makers. Tailors, brands and stylists earn here, and money waits safely until the work is delivered.",
+    "Act V": "Act five is the makers. Tailors, brands and stylists earn here, and clients pay through Aitaya, so nobody chases money.",
     "Act VI": "Act six, goodnight. Save your seat before the set goes dark."
   };
   const stops = [];
