@@ -16,7 +16,7 @@ You must be 18 or over and able to make a binding contract. You may not use Aita
 
 ## 3. Your account
 
-You sign in with a one-time code sent to your email, or with Apple. Keep access to your email and devices secure: you are responsible for what happens on your account unless it was used without your permission and you told us promptly at support@aitaya.ng. Your details must be accurate, including your date of birth. One person, one personal account.
+You sign in with a one-time code sent to your email, or with Apple. Keep access to your email and devices secure: you are responsible for what happens on your account unless it was used without your permission and you told us promptly at aitaya.main@gmail.com. Your details must be accurate, including your date of birth. One person, one personal account.
 
 ## 4. What Aitaya is
 
@@ -76,7 +76,7 @@ Nothing in these terms limits liability for death or personal injury caused by n
 
 ## 15. Disputes and governing law
 
-These terms are governed by the laws of the Federal Republic of Nigeria. Please first contact legal@aitaya.ng; we will try to resolve the dispute within 30 days. If it is not resolved, either party may refer it to mediation at the Abuja Multi-Door Courthouse, and failing settlement within 60 days, to the courts of the Federal Capital Territory, Abuja. If you live in the EU or UK, you may also bring proceedings in the courts where you live, and keep the protection of your local mandatory law.
+These terms are governed by the laws of the Federal Republic of Nigeria. Please first contact aitaya.main@gmail.com; we will try to resolve the dispute within 30 days. If it is not resolved, either party may refer it to mediation at the Abuja Multi-Door Courthouse, and failing settlement within 60 days, to the courts of the Federal Capital Territory, Abuja. If you live in the EU or UK, you may also bring proceedings in the courts where you live, and keep the protection of your local mandatory law.
 
 ## 16. Changes to these terms
 
@@ -84,4 +84,4 @@ We may update these terms to reflect changes in the Service or the law. We will 
 
 ## 17. General
 
-If any part of these terms is unenforceable, the rest stays in force. Failure to enforce a term is not a waiver. You may not transfer your rights under these terms; we may transfer ours to a company that takes over the Service, including Aitaya Technologies Limited on its incorporation, without reducing your rights. These terms are the whole agreement between us about the Service. Contact: legal@aitaya.ng.
+If any part of these terms is unenforceable, the rest stays in force. Failure to enforce a term is not a waiver. You may not transfer your rights under these terms; we may transfer ours to a company that takes over the Service, including Aitaya Technologies Limited on its incorporation, without reducing your rights. These terms are the whole agreement between us about the Service. Contact: aitaya.main@gmail.com.

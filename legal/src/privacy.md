@@ -12,13 +12,13 @@ Aitaya is operated by KEISTRA DEV LIMITED, a company registered in Nigeria under
 
 ## 2. Our representatives in Europe
 
-Because we offer Aitaya to people in the European Union (EU) and the United Kingdom (UK) without an office there, we are appointing representatives under Article 27 of the GDPR and the UK GDPR. Their names and addresses will appear here once appointed. Until then, people in the EU and UK can reach us directly at dpo@aitaya.ng.
+Because we offer Aitaya to people in the European Union (EU) and the United Kingdom (UK) without an office there, we are appointing representatives under Article 27 of the GDPR and the UK GDPR. Their names and addresses will appear here once appointed. Until then, people in the EU and UK can reach us directly at aitaya.main@gmail.com.
 
 ## 3. How to contact us
 
-- Data Protection Officer (DPO): dpo@aitaya.ng
-- Requests about your rights: privacy@aitaya.ng, or Settings > Privacy & data in the app
-- Post: the address in section 1, marked "Data Protection Officer"
+- Email: aitaya.main@gmail.com. Mark the subject "Data protection" for anything about your data or your rights; it goes to the person responsible for data protection at Aitaya.
+- In the app: Settings > Privacy & data
+- Post: the address in section 1, marked "Data protection"
 
 ## 4. Who this notice covers
 
@@ -73,7 +73,7 @@ We do not sell personal data and do not share it for advertising.
 
 ## 8. International transfers
 
-Our database is hosted in Ireland (EU). Our application server and several providers are in the United States. Photos and requests sent to Taya are processed on Google's servers in the United States. Each transfer rests on one of the grounds in sections 41 to 43 of the NDPA. For data about people in the EU and UK, transfers rest on the European Commission's Standard Contractual Clauses (SCCs), the UK International Data Transfer Addendum, or an adequacy decision (including the EU-US Data Privacy Framework where the recipient is certified), with additional measures where needed. Ask privacy@aitaya.ng for a copy of the relevant safeguards.
+Our database is hosted in Ireland (EU). Our application server and several providers are in the United States. Photos and requests sent to Taya are processed on Google's servers in the United States. Each transfer rests on one of the grounds in sections 41 to 43 of the NDPA. For data about people in the EU and UK, transfers rest on the European Commission's Standard Contractual Clauses (SCCs), the UK International Data Transfer Addendum, or an adequacy decision (including the EU-US Data Privacy Framework where the recipient is certified), with additional measures where needed. Ask aitaya.main@gmail.com for a copy of the relevant safeguards.
 
 ## 9. How long we keep data
 
@@ -113,7 +113,7 @@ Data is encrypted in transit and at rest with our hosting providers. Access to p
 
 ## 13. Complaints
 
-Please contact us first at dpo@aitaya.ng. You may also complain to the Nigeria Data Protection Commission (NDPC) at [ndpc.gov.ng](https://ndpc.gov.ng); in the EU, to the supervisory authority where you live or work; in the UK, to the Information Commissioner's Office (ICO) at [ico.org.uk](https://ico.org.uk).
+Please contact us first at aitaya.main@gmail.com. You may also complain to the Nigeria Data Protection Commission (NDPC) at [ndpc.gov.ng](https://ndpc.gov.ng); in the EU, to the supervisory authority where you live or work; in the UK, to the Information Commissioner's Office (ICO) at [ico.org.uk](https://ico.org.uk).
 
 ## 14. Changes
 

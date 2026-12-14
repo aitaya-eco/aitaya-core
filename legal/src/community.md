@@ -60,7 +60,7 @@ Not allowed:
 
 Severe cases, such as child sexual exploitation, credible threats of violence or fraud on buyers, may go straight to a ban.
 
-**Appeals.** You can appeal any decision within 14 days, from the notice in the app or at support@aitaya.ng. A different person from the one who made the first decision reviews it and replies within 7 days. If we were wrong, we restore your content or account.
+**Appeals.** You can appeal any decision within 14 days, from the notice in the app or at aitaya.main@gmail.com. A different person from the one who made the first decision reviews it and replies within 7 days. If we were wrong, we restore your content or account.
 
 ## 7. Squads and communities
 
