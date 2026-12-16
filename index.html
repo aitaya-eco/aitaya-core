@@ -607,6 +607,37 @@ body[data-fit="fur"] .lg .u-g,footer .lg .u-g{display:inline}
 }
 #greenroom .gr-wordmark{width:min(180px,52%);margin:0 auto var(--s3)}
 
+/* ---------- scan to join: the express lane a QR code opens (?join) ---------- */
+#scanjoin{
+  position:fixed;inset:0;z-index:140;display:none;align-items:center;justify-content:center;
+  padding:clamp(16px,4vw,40px);overflow-y:auto;
+  background:rgba(20,14,8,.7);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+#scanjoin.on{display:flex}
+#scanjoin .card{
+  position:relative;width:min(520px,100%);margin-top:70px;padding:clamp(var(--s4),5vw,var(--s5));
+  background:var(--clay);border-radius:var(--r-clay);text-align:center;
+  box-shadow:0 0 0 1.5px rgba(221,196,127,.34), 18px 22px 44px rgba(20,14,8,.4), inset 2px 2px 6px rgba(var(--hi),.85);
+}
+#scanjoin .card::after{
+  content:"";position:absolute;inset:9px;pointer-events:none;
+  border:2px dashed var(--stitch);border-radius:calc(var(--r-clay) - 8px);opacity:.8;
+}
+#scanjoin .sj-taya{display:block;width:128px;margin:calc(-1 * clamp(var(--s4),5vw,var(--s5)) - 76px) auto 4px;filter:drop-shadow(0 8px 14px rgba(20,14,8,.35))}
+#scanjoin .sj-wordmark{width:min(160px,48%);margin:0 auto var(--s2)}
+#scanjoin h2{font-family:var(--didot);font-weight:400;font-size:clamp(26px,6vw,36px);line-height:1.1;color:var(--ink);margin:var(--s2) 0}
+#scanjoin h2 em{font-style:italic;color:var(--accent-ink)}
+#scanjoin .sj-lede{font-size:15px;line-height:1.5;color:var(--ink-soft);max-width:36ch;margin:0 auto var(--s3)}
+#scanjoin .waitlist{margin:0 auto}
+#scanjoin .form-note{text-align:center}
+#scanjoin .form-note a{color:var(--accent-ink)}
+#scanjoin .sj-more{
+  margin-top:var(--s4);border:0;background:none;cursor:pointer;min-height:44px;
+  font-family:var(--grotesk);font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--ink-soft);text-decoration:underline;text-underline-offset:4px;
+}
+
 /* ---------- boot & off ---------- */
 #boot{position:fixed;inset:0;z-index:100;background:#0C0F0D;display:flex;align-items:center;justify-content:center;transition:opacity .5s ease}
 #boot .beam{width:0;height:2px;background:#F6F0DC;border-radius:2px;box-shadow:0 0 24px 4px rgba(246,240,220,.9);
@@ -1622,6 +1653,23 @@ body.reel-open > *:not(.fullset), body.reel-open > *:not(.fullset) *{animation-p
     <button class="gr-close" id="gr-close">Back to the site</button>
   </div>
 </div>
+<div id="scanjoin" role="dialog" aria-modal="true" aria-labelledby="sj-title" hidden>
+  <div class="card">
+    <img class="sj-taya" src="assets/taya/full-happy.webp" alt="Taya, the Aitaya stylist" decoding="async">
+    <svg class="lg lg-h sj-wordmark" viewBox="0 0 753 244" role="img" aria-label="Aitaya"><use class="u-n" href="#lg-h"/><use class="u-g" href="#lg-h-g"/></svg>
+    <h2 id="sj-title">Save your spot. <em>One box.</em></h2>
+    <p class="sj-lede">Aitaya opens on 26 January. Put your email in and you&rsquo;re on the list. Invites go out in the order people join.</p>
+    <div id="form-zone-scan">
+      <form class="waitlist" novalidate>
+        <input type="email" name="email" id="scan-email" placeholder="your@email.com" autocomplete="email" required aria-label="Email address">
+        <button type="submit">Save my spot</button>
+      </form>
+      <div class="form-ok" role="status"></div>
+      <p class="form-note">It&rsquo;s free. No spam, ever. <a href="/privacy">Privacy notice</a>.</p>
+    </div>
+    <button type="button" class="sj-more" id="sj-more">See what Aitaya is first</button>
+  </div>
+</div>
 <div id="crt-off" aria-hidden="true"><div class="collapse"></div><div class="osd">Tap to turn it back on</div></div>
 
 <nav class="spine" aria-label="Sections">
@@ -2083,6 +2131,31 @@ function bindWaitlist(zone){
 }
 bindWaitlist(document.getElementById("form-zone"));
 bindWaitlist(document.getElementById("form-zone-2"));
+
+/* ---------- scan to join ----------
+   A QR code or a link with ?join (or #join) opens a one-box sign-up sheet over the site,
+   with no intro, tour or location prompt in the way. Signing up opens the green room as
+   usual, and closing that leaves them on the full site. "See what Aitaya is first" just
+   closes the sheet. The flag is removed from the address bar, so a reload or a shared
+   link shows the normal site. */
+const SCAN = /[?&]join(=|&|$)/.test(location.search) || location.hash === "#join";
+const scanjoin = document.getElementById("scanjoin");
+function closeScan(){
+  scanjoin.classList.remove("on"); scanjoin.hidden = true; document.body.classList.remove("scan-open");
+}
+if (SCAN && scanjoin){
+  scanjoin.hidden = false; scanjoin.classList.add("on"); document.body.classList.add("scan-open");
+  try {
+    const q = new URLSearchParams(location.search); q.delete("join");
+    history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : ""));
+  } catch(e){}
+  const zone = document.getElementById("form-zone-scan");
+  bindWaitlist(zone);
+  new MutationObserver(() => { if (zone.classList.contains("done-state")) closeScan(); }).observe(zone, { attributes:true, attributeFilter:["class"] });
+  document.getElementById("sj-more").addEventListener("click", closeScan);
+  addEventListener("keydown", e => { if (e.key === "Escape" && scanjoin.classList.contains("on")) closeScan(); });
+  setTimeout(() => { const i = document.getElementById("scan-email"); if (i && !("ontouchstart" in window)) i.focus({ preventScroll:true }); }, 300);
+}
 
 /* ---------- measuring tape ---------- */
 const niches = ["Adire","Agbada","Gothic Ankara","Aso-Ebi","Streetwear","Minimalist","Cottagecore","Layering","Aso-Oke","Boubou","Afro-Punk","50s Suits","Contemporary"];
@@ -2885,7 +2958,7 @@ const Guide = (function(){
   const WEEK = 7 * 864e5, muted = () => MEM.get("tourOff", "") === "1";
   const fresh = k => !seen[k] || Date.now() - seen[k] > WEEK;
   const mark = k => { seen[k] = Date.now(); MEM.set("tour", JSON.stringify(seen)); };
-  const blocked = () => document.body.classList.contains("taya-open") || document.body.classList.contains("dozing") || !document.getElementById("fullset").hidden
+  const blocked = () => document.body.classList.contains("taya-open") || document.body.classList.contains("scan-open") || document.body.classList.contains("dozing") || !document.getElementById("fullset").hidden
     || document.getElementById("greenroom").classList.contains("on") || document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const centre = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
@@ -3339,8 +3412,8 @@ document.getElementById("vote-cta").addEventListener("click", (e) => {
 const boot = document.getElementById("boot");
 const testcard = document.getElementById("testcard");
 if (boot){
-  const cardMs = reduceMotion ? 0 : (returning ? 520 : 1500);
-  const bootMs = reduceMotion ? 0 : 1250;
+  const cardMs = (reduceMotion || SCAN) ? 0 : (returning ? 520 : 1500);
+  const bootMs = (reduceMotion || SCAN) ? 0 : 1250;
   /* The cloth waits for this. Parsing three.js is the single heaviest thing the
      page does, and doing it while the test card and the beam are on screen puts
      it right on top of the one animation nobody can scroll past. */
@@ -3501,7 +3574,7 @@ let mgLastY = scrollY, mg = 0;
     // So the device is asked once, automatically, after the intro; the network guess is only a fallback.
     let state = "prompt";
     try { if (navigator.permissions) state = (await navigator.permissions.query({ name: "geolocation" })).state; } catch(e){}
-    if (navigator.geolocation && state !== "denied" && (state === "granted" || MEM.get("geoAsked", "") !== "1")){
+    if (!SCAN && navigator.geolocation && state !== "denied" && (state === "granted" || MEM.get("geoAsked", "") !== "1")){
       txt.innerHTML = "Taya is checking your sky\u2026"; box.classList.add("on");
       if (state !== "granted"){ MEM.set("geoAsked", "1"); await new Promise(r => setTimeout(r, returning ? 900 : 2600)); }
       const w = await Promise.race([fromDevice(), new Promise(r => setTimeout(() => r(null), 20000))]);
